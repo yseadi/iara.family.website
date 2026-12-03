@@ -33,18 +33,39 @@
   }), { rootMargin: "0px 0px -12% 0px" });
   $$(".revelar").forEach((el) => vistos.observe(el));
 
-  // Lista de espera: o e-mail vai para o app, que guarda e avisa quem cuida da Iara
+  // Lista de espera: o e-mail vai para o app (app.iara.family), que guarda no banco da Iara, na Europa,
+  // e manda um link para confirmar. O campo "website" fica escondido: só robô preenche.
   const espera = $("[data-espera]");
+  const abriu = performance.now();
   espera?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const botao = $("button", espera), ok = $(".espera-ok", espera), erro = $(".espera-erro", espera);
-    ok.hidden = erro.hidden = true;
+    const botao = $("button", espera), campo = $("input[name=email]", espera);
+    const ok = $(".espera-ok", espera), erro = $(".espera-erro:not(.espera-email)", espera), erroEmail = $(".espera-email", espera);
+    ok.hidden = erro.hidden = erroEmail.hidden = true;
+    campo.removeAttribute("aria-invalid");
+    const email = campo.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      erroEmail.hidden = false;
+      campo.setAttribute("aria-invalid", "true");
+      campo.focus();
+      return;
+    }
     botao.disabled = true;
     try {
-      const dados = Object.fromEntries(new FormData(espera));
-      const res = await fetch(espera.action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) });
+      const res = await fetch(espera.action, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          email,
+          lang: (document.documentElement.lang || "en").slice(0, 2),
+          website: $("input[name=website]", espera).value,
+          elapsed: Math.round(performance.now() - abriu),
+        }),
+      });
+      if (res.status === 400) { erroEmail.hidden = false; campo.setAttribute("aria-invalid", "true"); return; }
       if (!res.ok) throw new Error(res.status);
       ok.hidden = false;
+      espera.classList.add("enviada");
       espera.reset();
     } catch {
       erro.hidden = false;

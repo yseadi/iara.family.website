@@ -250,9 +250,12 @@ h3 { font-size: 23px; line-height: 1.15; font-variation-settings: "SOFT" 100, "o
 .espera input::placeholder { color: rgba(255, 255, 255, 0.5); }
 .espera input:focus { outline: none; border-color: var(--mel); }
 .espera .ajuda { font-size: 13px; margin-top: 10px; color: rgba(255, 255, 255, 0.5); }
-.espera-ok { margin: 12px 0 0; color: var(--mel); }
-.espera-erro { margin: 12px 0 0; color: #ff9b8f; }
+.espera .espera-ok { margin: 16px 0 0; color: var(--mel); }
+.espera .espera-erro { margin: 12px 0 0; color: #ff9b8f; }
+.espera.enviada .espera-linha, .espera.enviada #espera-ajuda { display: none; }
 .espera button:disabled { opacity: 0.6; }
+.espera-isca { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+.espera .ajuda a { color: inherit; }
 .rodape { position: relative; max-width: 1180px; margin: 110px auto 0; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: rgba(255, 255, 255, 0.55); }
 .rodape-marca { display: flex; align-items: center; gap: 10px; }
 .rodape-marca svg:first-child { width: 30px; height: 30px; }
