@@ -39,11 +39,20 @@
   const abriu = performance.now();
   espera?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const botao = $("button", espera), campo = $("input[name=email]", espera);
-    const ok = $(".espera-ok", espera), erro = $(".espera-erro:not(.espera-email)", espera), erroEmail = $(".espera-email", espera);
-    ok.hidden = erro.hidden = erroEmail.hidden = true;
+    const botao = $("button", espera), campo = $("input[name=email]", espera), campoNome = $("input[name=name]", espera);
+    const ok = $(".espera-ok", espera), erro = $(".espera-erro:not(.espera-email):not(.espera-nome)", espera);
+    const erroEmail = $(".espera-email", espera), erroNome = $(".espera-nome", espera);
+    ok.hidden = erro.hidden = erroEmail.hidden = erroNome.hidden = true;
     campo.removeAttribute("aria-invalid");
+    campoNome.removeAttribute("aria-invalid");
+    const nome = campoNome.value.trim();
     const email = campo.value.trim();
+    if (!nome) {
+      erroNome.hidden = false;
+      campoNome.setAttribute("aria-invalid", "true");
+      campoNome.focus();
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       erroEmail.hidden = false;
       campo.setAttribute("aria-invalid", "true");
@@ -56,13 +65,19 @@
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          name: nome,
           email,
           lang: (document.documentElement.lang || "en").slice(0, 2),
           website: $("input[name=website]", espera).value,
           elapsed: Math.round(performance.now() - abriu),
         }),
       });
-      if (res.status === 400) { erroEmail.hidden = false; campo.setAttribute("aria-invalid", "true"); return; }
+      if (res.status === 400) {
+        const nomeFalta = (await res.json().catch(() => ({}))).error === "name";
+        (nomeFalta ? erroNome : erroEmail).hidden = false;
+        (nomeFalta ? campoNome : campo).setAttribute("aria-invalid", "true");
+        return;
+      }
       if (!res.ok) throw new Error(res.status);
       ok.hidden = false;
       espera.classList.add("enviada");
