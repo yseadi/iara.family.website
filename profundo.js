@@ -51,7 +51,9 @@
 
   // Partes escuras depois de uma clara: começam como um painel com cantos e abrem até a borda
   // (o "Comece" com o rodapé fica de fora: ele só sobe por cima do site, sem abrir nem crescer)
-  const paineis = $$(".claro + .escuro:not(.comece)");
+  // No celular (toque), nada preso à rolagem: no iPhone fica atrás do dedo
+  const toque = !matchMedia("(pointer: fine)").matches;
+  const paineis = toque ? [] : $$(".claro + .escuro:not(.comece)");
   paineis.forEach((p) => p.classList.add("painel"));
 
   // Entre duas partes claras: uma linha dourada que se desenha a partir do centro
@@ -126,7 +128,7 @@
 
   // O conteúdo do "Comece" acompanha a subida: cada parte clareia e sobe um pouco, uma depois da outra,
   // conforme a parte entra na tela (só pela posição; subindo a página, volta)
-  const entram = comece && !calmo ? [...comece.querySelector(".comece-conteudo").children, comece.querySelector(".rodape")].filter(Boolean) : [];
+  const entram = comece && !calmo && !toque ? [...comece.querySelector(".comece-conteudo").children, comece.querySelector(".rodape")].filter(Boolean) : [];
   entram.forEach((el) => el.classList.add("entra"));
 
   // A luz que segue o mouse, em todas as páginas: dourada no escuro e em ouro suave no claro
@@ -147,7 +149,7 @@
   }
 
   // Fotos com moldura: a imagem anda um pouco dentro dela
-  const molduras = $$(".moldura img");
+  const molduras = toque ? [] : $$(".moldura img");
 
   // A régua da profundidade: um traço por parte da página, com o nome da parte onde se está
   const partes = $$("main > section").map((s) => {
