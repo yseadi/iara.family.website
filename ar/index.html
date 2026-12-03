@@ -444,14 +444,13 @@
             <p data-t="t70">In Chrome, tap the three dots and then Add to Home screen.</p>
           </div>
         </div>
-        <form class="espera cartao escuro-vidro revelar" data-espera action="https://app.iara.family/api/waitlist" method="post" novalidate>
-          <div class="espera-texto">
-          <h3 data-t="t71">Waiting list</h3>
-          <p data-t="c2">Iara opens little by little, by invitation. Leave your name and email to hear when there is room for your family.</p>
-          </div>
-          <div class="espera-campos">
+        <form class="espera" data-espera action="https://app.iara.family/api/waitlist" method="post" novalidate>
+          <span class="espera-fio" aria-hidden="true"></span>
+          <h3 class="rotulo claro" data-t="t71">Waiting list</h3>
+          <p class="espera-chamada" data-t="c2">Iara opens little by little, by invitation. Leave your name and email to hear when there is room for your family.</p>
           <div class="espera-linha">
             <input type="text" name="name" required autocomplete="given-name" maxlength="80" placeholder="Your name" data-t-placeholder="ws8" aria-label="Name" data-t-aria-label="ws9">
+            <span class="espera-sep" aria-hidden="true"></span>
             <input type="email" name="email" required autocomplete="email" inputmode="email" maxlength="254" placeholder="Your email" data-t-placeholder="ws1" aria-label="Email" data-t-aria-label="ws6" aria-describedby="espera-ajuda">
             <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="espera-isca">
             <button class="botao brilho" type="submit" data-t="ws2">Join the list</button>
@@ -461,7 +460,6 @@
           <p class="espera-erro" role="alert" hidden data-t="ws5">It did not work this time. Try again in a few minutes, or write to <a href="mailto:contact@iara.family">contact@iara.family</a>.</p>
           <p class="espera-erro espera-email" role="alert" hidden data-t="ws7">This email does not look complete. Check it and try again.</p>
           <p class="espera-erro espera-nome" role="alert" hidden data-t="ws10">Write your name, so Iara knows what to call you.</p>
-          </div>
         </form>
       </div>
       <footer class="rodape">

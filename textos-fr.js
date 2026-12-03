@@ -277,7 +277,7 @@ window.TEXTOS_FR = {
   "t69": "Sur Android",
   "t70": "Dans Chrome, toucher les trois points, puis Ajouter à l’écran d’accueil.",
   "t71": "Liste d’attente",
-  "c2": "Iara ouvre peu à peu, sur invitation. Laissez votre prénom et votre e-mail pour savoir quand il y aura de la place pour votre famille.",
+  "c2": "Iara ouvre peu à peu, sur invitation. Laissez votre prénom et votre e\u2011mail pour savoir quand il y aura de la place pour votre famille.",
   "ws10": "Écrivez votre prénom, pour qu’Iara sache comment vous appeler.",
   "ws9": "Prénom",
   "ws8": "Votre prénom",

@@ -417,7 +417,7 @@ window.TEXTOS_PT = {
   "sbNenhum2": "Nenhum",
   "so76": "Ler por que a Iara existe",
   "c1": "Em breve",
-  "c2": "A Iara abre aos poucos, por convite. Deixe seu nome e e-mail para saber quando houver lugar para a sua família.",
+  "c2": "A Iara abre aos poucos, por convite. Deixe seu nome e e\u2011mail para saber quando houver lugar para a sua família.",
   "ws10": "Escreva seu nome, para a Iara saber como chamar.",
   "ws9": "Nome",
   "ws8": "Seu nome",
