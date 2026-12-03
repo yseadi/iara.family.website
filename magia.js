@@ -164,8 +164,11 @@
   const topo = $("[data-topo]");
   const mergulho = $("[data-mergulho]");
   const abertura = $(".abertura");
-  // No celular (toque), sem paralaxe e sem "mergulho": efeito preso à rolagem fica atrás do dedo no iPhone e parece câmera lenta
+  // No celular (toque), paralaxe e "mergulho" ficam com o CSS (linha do tempo da rolagem): andam junto com o dedo.
+  // Movidos pelo código, no iPhone chegavam atrasados e pareciam câmera lenta
   const toque = !fino;
+  if (toque && CSS.supports("animation-timeline: view()"))
+    $$("[data-paralaxe]").forEach((el) => { el.style.setProperty("--v", el.dataset.paralaxe); el.classList.add("paralaxe-css"); });
   const paralaxe = toque ? [] : $$("[data-paralaxe]").map((el) => ({ el, v: +el.dataset.paralaxe, secao: el.closest("section") }));
   const cenaBau = $("[data-cena-bau]").parentElement;
   const bauCentro = $(".bau-centro");

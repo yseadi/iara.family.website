@@ -78,8 +78,13 @@
 
   const topo = $("[data-topo]");
   const temas = $$("[data-tema]");
-  // No celular (toque), sem paralaxe e sem "mergulho" (no iPhone fica atrás do dedo, em câmera lenta)
+  // No celular (toque), paralaxe e "mergulho" ficam com o CSS (linha do tempo da rolagem), que anda junto com o dedo
   const toque = !matchMedia("(pointer: fine)").matches;
+  if (toque && CSS.supports("animation-timeline: view()"))
+    $$("[data-paralaxe]").forEach((el) => {
+      if (el.classList.contains("coluna") || el.closest(".mae-fotos")) return;
+      el.style.setProperty("--v", el.dataset.paralaxe); el.classList.add("paralaxe-css");
+    });
   const mergulho = toque ? null : $("[data-mergulho]");
   const abertura = $(".pagina-abertura");
   const paralaxe = toque ? [] : $$("[data-paralaxe]").map((el) => ({ el, v: +el.dataset.paralaxe, secao: el.closest("section") }));

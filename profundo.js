@@ -51,10 +51,13 @@
 
   // Partes escuras depois de uma clara: começam como um painel com cantos e abrem até a borda
   // (o "Comece" com o rodapé fica de fora: ele só sobe por cima do site, sem abrir nem crescer)
-  // No celular (toque), nada preso à rolagem: no iPhone fica atrás do dedo
+  // No celular (toque) quem move é o próprio navegador (CSS com linha do tempo da rolagem, estilo.css),
+  // que anda junto com o dedo; o código só move no computador. Navegador sem esse recurso: sem o efeito no celular
   const toque = !matchMedia("(pointer: fine)").matches;
-  const paineis = toque ? [] : $$(".claro + .escuro:not(.comece)");
-  paineis.forEach((p) => p.classList.add("painel"));
+  const rolaCss = toque && CSS.supports("animation-timeline: view()");
+  const paineisTodos = toque && !rolaCss ? [] : $$(".claro + .escuro:not(.comece)");
+  paineisTodos.forEach((p) => p.classList.add("painel"));
+  const paineis = toque ? [] : paineisTodos;
 
   // Entre duas partes claras: uma linha dourada que se desenha a partir do centro
   const linhas = new IntersectionObserver((itens) => itens.forEach((it) => {
@@ -128,8 +131,9 @@
 
   // O conteúdo do "Comece" acompanha a subida: cada parte clareia e sobe um pouco, uma depois da outra,
   // conforme a parte entra na tela (só pela posição; subindo a página, volta)
-  const entram = comece && !calmo && !toque ? [...comece.querySelector(".comece-conteudo").children, comece.querySelector(".rodape")].filter(Boolean) : [];
-  entram.forEach((el) => el.classList.add("entra"));
+  const entramTodos = comece && !calmo && (!toque || rolaCss) ? [...comece.querySelector(".comece-conteudo").children, comece.querySelector(".rodape")].filter(Boolean) : [];
+  entramTodos.forEach((el) => el.classList.add("entra"));
+  const entram = toque ? [] : entramTodos;
 
   // A luz que segue o mouse, em todas as páginas: dourada no escuro e em ouro suave no claro
   if (matchMedia("(pointer: fine)").matches) {
