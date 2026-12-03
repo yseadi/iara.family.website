@@ -433,8 +433,7 @@
       <div class="comece-conteudo">
         <h2 class="revelar" data-t="t65">Begin with a first memory</h2>
         <p class="sub claro revelar" data-t="t66">Iara opens in your phone’s browser, with no app store.</p>
-        <span class="botao brilho grande revelar em-breve" data-t="c1">Coming soon</span>
-        <div class="instalar">
+        <div class="instalar" hidden>
           <div class="cartao escuro-vidro revelar">
             <h3 data-t="t67">On iPhone</h3>
             <p data-t="t68">In Safari, tap Share and then Add to Home Screen.</p>
@@ -444,7 +443,23 @@
             <p data-t="t70">In Chrome, tap the three dots and then Add to Home screen.</p>
           </div>
         </div>
-        <div class="espera cartao escuro-vidro revelar"><h3 data-t="t71">Waiting list</h3><p data-t="c2">Iara is about to open. To hear when it does, write to <a href="mailto:contact@iara.family">contact@iara.family</a>.</p></div>
+        <form class="espera" id="lista-de-espera" data-espera action="https://app.iara.family/api/waitlist" method="post" novalidate>
+          <span class="espera-fio" aria-hidden="true"></span>
+          <h3 class="rotulo claro" data-t="t71">Waiting list</h3>
+          <p class="espera-chamada" data-t="c2">Iara will open little by little, through invitations. If you are interested, leave your name and email to hear when there are chests available for you.</p>
+          <div class="espera-linha">
+            <input type="text" name="name" required autocomplete="given-name" maxlength="80" placeholder="Your name" data-t-placeholder="ws8" aria-label="Name" data-t-aria-label="ws9">
+            <span class="espera-sep" aria-hidden="true"></span>
+            <input type="email" name="email" required autocomplete="email" inputmode="email" maxlength="254" placeholder="Your email" data-t-placeholder="ws1" aria-label="Email" data-t-aria-label="ws6" aria-describedby="espera-ajuda">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="espera-isca">
+            <button class="botao brilho" type="submit" data-t="ws2">Join the list</button>
+          </div>
+          <p class="ajuda" id="espera-ajuda" data-t="ws3">Iara sends a link to confirm. The email is used only to tell you when Iara opens, is kept by Iara in Europe, and leaves the list whenever you ask. More in the <a href="/fr/privacy">privacy notice</a>.</p>
+          <p class="espera-ok" role="status" hidden data-t="ws4">Almost there. A link to confirm is on its way to your email.</p>
+          <p class="espera-erro" role="alert" hidden data-t="ws5">It did not work this time. Try again in a few minutes, or write to <a href="mailto:contact@iara.family">contact@iara.family</a>.</p>
+          <p class="espera-erro espera-email" role="alert" hidden data-t="ws7">This email does not look complete. Check it and try again.</p>
+          <p class="espera-erro espera-nome" role="alert" hidden data-t="ws10">Write your name, so Iara knows what to call you.</p>
+        </form>
       </div>
       <footer class="rodape">
         <span class="rodape-marca" role="img" aria-label="Iara">

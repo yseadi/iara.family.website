@@ -50,7 +50,8 @@
     }));
 
   // Partes escuras depois de uma clara: começam como um painel com cantos e abrem até a borda
-  const paineis = $$(".claro + .escuro");
+  // (o "Comece" com o rodapé fica de fora: ele só sobe por cima do site, sem abrir nem crescer)
+  const paineis = $$(".claro + .escuro:not(.comece)");
   paineis.forEach((p) => p.classList.add("painel"));
 
   // Entre duas partes claras: uma linha dourada que se desenha a partir do centro
@@ -83,13 +84,14 @@
       topoFixo = vh / 2 - H / 2;
       A = vh * 0.35;                              // a aba abre
       B = topoFixo + H * 0.7 - vh * 0.18;         // a carta sobe até perto do topo da tela
-      C = vh * 0.35;                              // o envelope sai e a carta cresce
+      C = vh * 0.22;                              // o envelope sai e a carta cresce (rápido, antes da leitura)
       s0 = Math.min(1, (cena.offsetWidth * 0.92) / folha.offsetWidth);
     };
     const abre = () => {
       const d = topoFixo - marco.getBoundingClientRect().top;   // quanto a página desceu com o envelope parado
       const aba = limita(d / A);
-      const sai = limita((d - A - B * 0.75) / C);
+      // a carta cresce logo que o título sai do envelope, para o texto já ser lido no tamanho certo
+      const sai = limita((d - A - B * 0.3) / C);
       const segura = Math.max(0, Math.min(d, A));
       const escala = s0 + (1 - s0) * sai;
       carta.style.setProperty("--aba", aba.toFixed(3));
@@ -121,6 +123,11 @@
     addEventListener("resize", acerta);
     acerta();
   }
+
+  // O conteúdo do "Comece" acompanha a subida: cada parte clareia e sobe um pouco, uma depois da outra,
+  // conforme a parte entra na tela (só pela posição; subindo a página, volta)
+  const entram = comece && !calmo ? [...comece.querySelector(".comece-conteudo").children, comece.querySelector(".rodape")].filter(Boolean) : [];
+  entram.forEach((el) => el.classList.add("entra"));
 
   // A luz que segue o mouse, em todas as páginas: dourada no escuro e em ouro suave no claro
   if (matchMedia("(pointer: fine)").matches) {
@@ -199,6 +206,11 @@
           const r = p.getBoundingClientRect();
           if (r.top > vh || r.bottom < 0) continue;
           p.style.setProperty("--fecha", (1 - limita((vh - r.top) / (vh * 0.75))).toFixed(3));
+        }
+        for (const el of entram) {
+          const t = el.getBoundingClientRect().top - (1 - (parseFloat(el.style.getPropertyValue("--entra")) || 1)) * 32;
+          const v = limita((vh * 0.96 - t) / (vh * 0.32));
+          el.style.setProperty("--entra", (1 - Math.pow(1 - v, 3)).toFixed(3));
         }
         for (const img of molduras) {
           const r = img.parentElement.getBoundingClientRect();
