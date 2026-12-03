@@ -124,6 +124,11 @@
     acerta();
   }
 
+  // O conteúdo do "Comece" acompanha a subida: cada parte clareia e sobe um pouco, uma depois da outra,
+  // conforme a parte entra na tela (só pela posição; subindo a página, volta)
+  const entram = comece && !calmo ? [...comece.querySelector(".comece-conteudo").children, comece.querySelector(".rodape")].filter(Boolean) : [];
+  entram.forEach((el) => el.classList.add("entra"));
+
   // A luz que segue o mouse, em todas as páginas: dourada no escuro e em ouro suave no claro
   if (matchMedia("(pointer: fine)").matches) {
     let lanterna = document.querySelector("[data-lanterna]");
@@ -201,6 +206,11 @@
           const r = p.getBoundingClientRect();
           if (r.top > vh || r.bottom < 0) continue;
           p.style.setProperty("--fecha", (1 - limita((vh - r.top) / (vh * 0.75))).toFixed(3));
+        }
+        for (const el of entram) {
+          const t = el.getBoundingClientRect().top - (1 - (parseFloat(el.style.getPropertyValue("--entra")) || 1)) * 32;
+          const v = limita((vh * 0.96 - t) / (vh * 0.32));
+          el.style.setProperty("--entra", (1 - Math.pow(1 - v, 3)).toFixed(3));
         }
         for (const img of molduras) {
           const r = img.parentElement.getBoundingClientRect();
