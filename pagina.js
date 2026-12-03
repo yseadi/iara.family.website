@@ -11,7 +11,7 @@
     [...grupo.children].forEach((filho, i) => filho.style.setProperty("--atraso", `${i * 0.12}s`)));
   const vistos = new IntersectionObserver((itens) => itens.forEach((it) => {
     if (it.isIntersecting) { it.target.classList.add("visivel"); vistos.unobserve(it.target); }
-  }), { rootMargin: "0px 0px -10% 0px" });
+  }), { rootMargin: "0px 0px 8% 0px" });
   $$(".revelar").forEach((el) => vistos.observe(el));
 
   // A sigla: Artificial se desfaz letra por letra e Ancestral se forma no lugar, conforme a página desce.
@@ -67,7 +67,7 @@
     }
     // No fim, o desenho inteiro fica à mostra, sem depender dos traços
     setTimeout(() => $$("[mask]", it.target).forEach((g) => g.removeAttribute("mask")), (atraso + 0.1) * 1000);
-  }), { rootMargin: "0px 0px -18% 0px" });
+  }), { rootMargin: "0px 0px 0px 0px" });
   $$(".tracado").forEach((svg) => {
     if (calmo) return;
     $$("mask path", svg).forEach((p) => { const l = p.getTotalLength() + 2; p.style.strokeDasharray = l; p.style.strokeDashoffset = l; });
@@ -82,29 +82,35 @@
   const abertura = $(".pagina-abertura");
   const paralaxe = $$("[data-paralaxe]").map((el) => ({ el, v: +el.dataset.paralaxe, secao: el.closest("section") }));
 
+  // Só trabalha quando a página andou; primeiro lê as posições, depois escreve (misturar trava o iPhone)
+  let ultimoY = -1;
   const quadro = () => {
     const y = scrollY;
-    topo.classList.toggle("vidro", y > 40);
+    if (y === ultimoY) { requestAnimationFrame(quadro); return; }
+    ultimoY = y;
     const sob = temas.findLast((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
+    const rSigla = sigla && !calmo ? sigla.getBoundingClientRect() : null;
+    const pa = abertura ? limita(y / (abertura.offsetHeight * 0.8)) : 1;
+    const rPar = calmo ? [] : paralaxe.map((p) => p.secao.getBoundingClientRect());
+
+    topo.classList.toggle("vidro", y > 40);
     topo.classList.toggle("claro-topo", sob?.dataset.tema === "claro");
-    if (sigla && !calmo) {
-      const r = sigla.getBoundingClientRect();
-      if (r.top < vh && r.bottom > 0) desenhaSigla(limita(-r.top / (r.height - vh)));
-    }
+    if (rSigla && rSigla.top < vh && rSigla.bottom > 0) desenhaSigla(limita(-rSigla.top / (rSigla.height - vh)));
     if (!calmo) {
-      const pa = limita(y / (abertura.offsetHeight * 0.8));
-      mergulho.style.transform = `translateY(${y * 0.3}px)`;
-      mergulho.style.opacity = 1 - pa;
-      // translate, e não transform, para não brigar com o aparecer ao descer. No celular as colunas viram uma grade só, sem paralaxe
-      for (const p of paralaxe) {
-        if (vw <= 820 && (p.el.classList.contains("coluna") || p.el.closest(".mae-fotos"))) { p.el.style.translate = ""; continue; }
-        const r = p.secao.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) continue;
-        p.el.style.translate = `0 ${(vh / 2 - r.top - r.height / 2) * -p.v}px`;
+      if (mergulho) {
+        mergulho.style.transform = `translate3d(0, ${y * 0.3}px, 0)`;
+        mergulho.style.opacity = 1 - pa;
       }
+      // translate, e não transform, para não brigar com o aparecer ao descer. No celular as colunas viram uma grade só, sem paralaxe
+      paralaxe.forEach((p, i) => {
+        if (vw <= 820 && (p.el.classList.contains("coluna") || p.el.closest(".mae-fotos"))) { p.el.style.translate = ""; return; }
+        const r = rPar[i];
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        p.el.style.translate = `0 ${(vh / 2 - r.top - r.height / 2) * -p.v}px`;
+      });
     }
     requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);
-  addEventListener("resize", () => { vh = innerHeight; vw = innerWidth; });
+  addEventListener("resize", () => { vh = innerHeight; vw = innerWidth; ultimoY = -1; });
 })();

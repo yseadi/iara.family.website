@@ -35,7 +35,7 @@
   };
   const abre = new IntersectionObserver((itens) => itens.forEach((it) => {
     if (it.isIntersecting) { it.target.classList.add("aberto"); abre.unobserve(it.target); }
-  }), { rootMargin: "0px 0px -12% 0px" });
+  }), { rootMargin: "0px 0px 8% 0px" });
   if (!calmo) {
     titulos.forEach((h) => { parte(h); abre.observe(h); });
     document.addEventListener("idioma", () => titulos.forEach(parte));
@@ -57,7 +57,7 @@
   // Entre duas partes claras: uma linha dourada que se desenha a partir do centro
   const linhas = new IntersectionObserver((itens) => itens.forEach((it) => {
     if (it.isIntersecting) { it.target.classList.add("visivel"); linhas.unobserve(it.target); }
-  }), { rootMargin: "0px 0px -15% 0px" });
+  }), { rootMargin: "0px 0px 0px 0px" });
   // A mesma linha separa os tempos do agradecimento (ancestrais, presentes, descendentes)
   $$("main > .claro + .claro, .legado-bloco + .legado-bloco").forEach((s) => {
     const d = document.createElement("span");
@@ -168,6 +168,7 @@
   document.body.append(regua);
 
   let atual = -1, quieto;
+  const temasTodos = [...document.querySelectorAll("[data-tema]")];
   const nomeDe = (p) => p.nome.textContent.replace(/\s+/g, " ").trim();
   const posiciona = () => {
     const total = document.documentElement.scrollHeight - vh;
@@ -185,38 +186,43 @@
       ultimoY = y;
       const total = document.documentElement.scrollHeight - vh;
       const pr = limita(y / total);
+      // Primeiro lê todas as posições, depois escreve (ler e escrever misturado trava o iPhone)
+      const topos = partes.map((p) => p.s.getBoundingClientRect().top);
+      const meio = temasTodos.findLast((s) => s.getBoundingClientRect().top <= vh * 0.5);
+      const rPaineis = calmo ? [] : paineis.map((p) => p.getBoundingClientRect());
+      const tEntram = calmo ? [] : entram.map((el) => el.getBoundingClientRect().top - (1 - (parseFloat(el.style.getPropertyValue("--entra")) || 1)) * 32);
+      const rMolduras = calmo ? [] : molduras.map((img) => img.parentElement.getBoundingClientRect());
       nivel.style.top = `${pr * 100}%`;
       fio.style.setProperty("--pr", pr);
+
       let i = -1;
-      partes.forEach((p, k) => { if (p.s.getBoundingClientRect().top <= vh * 0.5) i = k; });
+      topos.forEach((t, k) => { if (t <= vh * 0.5) i = k; });
       if (i !== atual) {
         atual = i;
         marcas.forEach((m, k) => m.classList.toggle("passou", k <= i));
         legenda.textContent = i >= 0 ? nomeDe(partes[i]) : "";
         legenda.style.top = `${i >= 0 ? parseFloat(marcas[i].style.top) : 0}%`;
       }
-      const meio = $$("[data-tema]").findLast((s) => s.getBoundingClientRect().top <= vh * 0.5);
       regua.classList.toggle("no-claro", meio?.dataset.tema === "claro");
       regua.classList.add("andando");
       clearTimeout(quieto);
       quieto = setTimeout(() => regua.classList.remove("andando"), 1400);
 
       if (!calmo) {
-        for (const p of paineis) {
-          const r = p.getBoundingClientRect();
-          if (r.top > vh || r.bottom < 0) continue;
+        paineis.forEach((p, k) => {
+          const r = rPaineis[k];
+          if (r.top > vh || r.bottom < 0) return;
           p.style.setProperty("--fecha", (1 - limita((vh - r.top) / (vh * 0.75))).toFixed(3));
-        }
-        for (const el of entram) {
-          const t = el.getBoundingClientRect().top - (1 - (parseFloat(el.style.getPropertyValue("--entra")) || 1)) * 32;
-          const v = limita((vh * 0.96 - t) / (vh * 0.32));
+        });
+        entram.forEach((el, k) => {
+          const v = limita((vh * 0.96 - tEntram[k]) / (vh * 0.32));
           el.style.setProperty("--entra", (1 - Math.pow(1 - v, 3)).toFixed(3));
-        }
-        for (const img of molduras) {
-          const r = img.parentElement.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > vh) continue;
+        });
+        molduras.forEach((img, k) => {
+          const r = rMolduras[k];
+          if (r.bottom < 0 || r.top > vh) return;
           img.style.setProperty("--dentro", `${((r.top + r.height / 2 - vh / 2) / vh) * -6}%`);
-        }
+        });
       }
     }
     requestAnimationFrame(quadro);

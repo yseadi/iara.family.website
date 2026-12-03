@@ -30,7 +30,7 @@
     [...lista.children].forEach((filho, i) => filho.style.setProperty("--atraso", `${i * 0.09}s`)));
   const vistos = new IntersectionObserver((itens) => itens.forEach((it) => {
     if (it.isIntersecting) { it.target.classList.add("visivel"); vistos.unobserve(it.target); }
-  }), { rootMargin: "0px 0px -12% 0px" });
+  }), { rootMargin: "0px 0px 8% 0px" });
   $$(".revelar").forEach((el) => vistos.observe(el));
 
   // Lista de espera: o e-mail vai para o app (app.iara.family), que guarda no banco da Iara, na Europa,
@@ -137,7 +137,6 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, 6.28);
         ctx.fillStyle = p.dourado ? `rgba(242,212,141,${brilho * 0.55})` : `rgba(180,240,228,${brilho * 0.35})`;
-        ctx.shadowBlur = 4; ctx.shadowColor = p.dourado ? "rgba(242,212,141,.9)" : "rgba(150,225,215,.9)";
         ctx.fill();
       }
     }
@@ -180,47 +179,57 @@
   const chave = $("[data-chave]");
   const temas = $$("[data-tema]");
 
-  const quadro = (t) => {
+  // Só trabalha quando a página andou (ou mudou de tamanho). Primeiro lê todas as posições, depois escreve:
+  // misturar leitura e escrita obriga o navegador a recalcular a página várias vezes por quadro (no iPhone isso trava)
+  let ultimoY = -1, larguras = voam.map((m) => m.el.offsetWidth);
+  document.addEventListener("idioma", () => { ultimoY = -1; larguras = voam.map((m) => m.el.offsetWidth); });
+  const quadro = () => {
     const y = scrollY;
+    if (y === ultimoY) { requestAnimationFrame(quadro); return; }
+    ultimoY = y;
 
-    // Topo: vidro depois de descer, e a cor certa para o fundo de baixo dele
-    topo.classList.toggle("vidro", y > 40);
+    // Leituras
     const sob = temas.findLast((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
+    const pa = limita(y / (abertura.offsetHeight * 0.8));
+    const rPar = paralaxe.map((p) => p.secao.getBoundingClientRect());
+    const rb = cenaBau.getBoundingClientRect();
+    const ra = cenaArvore.getBoundingClientRect();
+    const rc = chave.getBoundingClientRect();
+    const rAc = acende.map((a) => a.el.getBoundingClientRect());
+
+    // Escritas
+    topo.classList.toggle("vidro", y > 40);
     topo.classList.toggle("claro-topo", sob?.dataset.tema === "claro");
 
-    // Abertura: o conteúdo afunda e desfoca, como quem mergulha
-    const pa = limita(y / (abertura.offsetHeight * 0.8));
+    // Abertura: o conteúdo afunda e some, como quem mergulha
     aberturaVisivel = pa < 1;
-    mergulho.style.transform = `translateY(${y * 0.38}px) scale(${1 - pa * 0.06})`;
+    mergulho.style.transform = `translate3d(0, ${y * 0.38}px, 0) scale(${1 - pa * 0.06})`;
     mergulho.style.opacity = 1 - pa * 1.2;
-    mergulho.style.filter = `blur(${pa * 8}px)`;
 
-    for (const p of paralaxe) {
-      const r = p.secao.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) continue;
+    paralaxe.forEach((p, i) => {
+      const r = rPar[i];
+      if (r.bottom < -200 || r.top > vh + 200) return;
       p.el.style.transform = `translate3d(0, ${-r.top * p.v}px, 0)`;
-    }
+    });
 
     // Baú: as memórias vêm de longe e entram, uma de cada vez
-    const rb = cenaBau.getBoundingClientRect();
     const pb = limita(-rb.top / (rb.height - vh));
     const raioY = Math.min(vh * (vw <= 820 ? 0.19 : 0.3), 380);
     let brilho = 0;
     for (const m of voam) {
       const inicio = 0.08 + m.i * 0.13, fim = inicio + 0.42;
       const q = suave(inicio, fim, pb);
-      const raioX = Math.min(400, (vw / 2 - m.el.offsetWidth / 2 - 8) / Math.abs(m.dx));
+      const raioX = Math.min(400, (vw / 2 - larguras[m.i] / 2 - 8) / Math.abs(m.dx));
       const x = m.dx * raioX * (1 - q);
       const yy = m.dy * raioY * (1 - q) - q * 20;
       const escala = 1 - q * 0.7;
-      m.el.style.transform = `translate(${x}px, ${yy}px) scale(${escala})`;
+      m.el.style.transform = `translate3d(${x}px, ${yy}px, 0) scale(${escala})`;
       m.el.style.opacity = q > 0.92 ? 0 : 1 - suave(0.75, 0.92, q);
       brilho = Math.max(brilho, 1 - Math.abs(q - 0.95) * 6);
     }
     bauCentro.style.setProperty("--brilho", limita(Math.max(brilho, suave(0.85, 1, pb) * 0.7)));
 
     // Árvore: cada geração se desenha depois da anterior
-    const ra = cenaArvore.getBoundingClientRect();
     const pr = limita((vh * 0.85 - ra.top) / (ra.height * 0.75));
     linhas.forEach((l, i) => l.style.setProperty("--linha", limita(pr * 4.6 - i * 1.05 - 0.25)));
     nos.forEach((n) => {
@@ -230,20 +239,19 @@
     });
 
     // Chave: gira um pouco conforme a página desce
-    const rc = chave.getBoundingClientRect();
     chave.style.setProperty("--giro", `${-34 + limita(1 - rc.top / vh) * 40}deg`);
 
     // Texto da Iara: acende palavra por palavra enquanto é lido
-    for (const a of acende) {
-      const r = a.el.getBoundingClientRect();
+    acende.forEach((a, k) => {
+      const r = rAc[k];
       const p = limita((vh * 0.78 - r.top) / (r.height + vh * 0.2));
       const n = Math.round(p * a.palavras.length);
       a.palavras.forEach((w, i) => w.classList.toggle("lida", i < n));
-    }
+    });
 
     requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);
 
-  addEventListener("resize", () => { vh = innerHeight; vw = innerWidth; prepara(); });
+  addEventListener("resize", () => { vh = innerHeight; vw = innerWidth; prepara(); larguras = voam.map((m) => m.el.offsetWidth); ultimoY = -1; });
 })();
