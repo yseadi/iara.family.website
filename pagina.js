@@ -78,9 +78,16 @@
 
   const topo = $("[data-topo]");
   const temas = $$("[data-tema]");
-  const mergulho = $("[data-mergulho]");
+  // No celular (toque), paralaxe e "mergulho" ficam com o CSS (linha do tempo da rolagem), que anda junto com o dedo
+  const toque = !matchMedia("(pointer: fine)").matches;
+  if (toque && CSS.supports("animation-timeline: view()"))
+    $$("[data-paralaxe]").forEach((el) => {
+      if (el.classList.contains("coluna") || el.closest(".mae-fotos")) return;
+      el.style.setProperty("--v", el.dataset.paralaxe); el.classList.add("paralaxe-css");
+    });
+  const mergulho = toque ? null : $("[data-mergulho]");
   const abertura = $(".pagina-abertura");
-  const paralaxe = $$("[data-paralaxe]").map((el) => ({ el, v: +el.dataset.paralaxe, secao: el.closest("section") }));
+  const paralaxe = toque ? [] : $$("[data-paralaxe]").map((el) => ({ el, v: +el.dataset.paralaxe, secao: el.closest("section") }));
 
   // Só trabalha quando a página andou; primeiro lê as posições, depois escreve (misturar trava o iPhone)
   let ultimoY = -1;

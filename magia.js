@@ -164,7 +164,12 @@
   const topo = $("[data-topo]");
   const mergulho = $("[data-mergulho]");
   const abertura = $(".abertura");
-  const paralaxe = $$("[data-paralaxe]").map((el) => ({ el, v: +el.dataset.paralaxe, secao: el.closest("section") }));
+  // No celular (toque), paralaxe e "mergulho" ficam com o CSS (linha do tempo da rolagem): andam junto com o dedo.
+  // Movidos pelo código, no iPhone chegavam atrasados e pareciam câmera lenta
+  const toque = !fino;
+  if (toque && CSS.supports("animation-timeline: view()"))
+    $$("[data-paralaxe]").forEach((el) => { el.style.setProperty("--v", el.dataset.paralaxe); el.classList.add("paralaxe-css"); });
+  const paralaxe = toque ? [] : $$("[data-paralaxe]").map((el) => ({ el, v: +el.dataset.paralaxe, secao: el.closest("section") }));
   const cenaBau = $("[data-cena-bau]").parentElement;
   const bauCentro = $(".bau-centro");
   const voam = $$("[data-voa]").map((el, i) => {
@@ -203,8 +208,8 @@
 
     // Abertura: o conteúdo afunda e some, como quem mergulha
     aberturaVisivel = pa < 1;
-    mergulho.style.transform = `translate3d(0, ${y * 0.38}px, 0) scale(${1 - pa * 0.06})`;
-    mergulho.style.opacity = 1 - pa * 1.2;
+    if (!toque) mergulho.style.transform = `translate3d(0, ${y * 0.38}px, 0) scale(${1 - pa * 0.06})`;
+    if (!toque) mergulho.style.opacity = 1 - pa * 1.2;
 
     paralaxe.forEach((p, i) => {
       const r = rPar[i];

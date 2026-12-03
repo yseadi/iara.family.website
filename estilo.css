@@ -1018,3 +1018,21 @@ html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { line-height: 1.3; f
 .espera h3.rotulo { font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.22em; line-height: 1.4; font-variation-settings: normal; }
 /* conteúdo do "Comece": clareia e sobe um pouco conforme entra na tela (profundo.js) */
 .comece .entra, .comece .entra.revelar { opacity: var(--entra, 1); transform: translateY(calc((1 - var(--entra, 1)) * 32px)); will-change: opacity, transform; }
+
+/* Celular: os efeitos presos à rolagem são do próprio navegador (linha do tempo da rolagem),
+   que move junto com o dedo, sem atraso. No computador quem move é o código (magia.js, pagina.js, profundo.js).
+   O "mergulho" da abertura anda a 80% da rolagem, para não parecer câmera lenta. */
+@supports (animation-timeline: view()) {
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    [data-mergulho] { animation: mergulho-rola linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
+    @keyframes mergulho-rola { to { translate: 0 18svh; scale: 0.96; opacity: 0; } }
+    .paralaxe-css { animation: paralaxe-rola linear both; animation-timeline: view(); }
+    @keyframes paralaxe-rola { from { translate: 0 calc(var(--v, 0) * -60svh); } to { translate: 0 calc(var(--v, 0) * 60svh); } }
+    .painel { --fecha: 0; view-timeline: --painel; animation: painel-rola linear both; animation-timeline: --painel; animation-range: entry 0% entry 75%; }
+    @keyframes painel-rola { from { clip-path: inset(0 12px round 32px); } to { clip-path: inset(0 0 round 0); } }
+    .painel > * { animation: painel-dentro linear both; animation-timeline: --painel; animation-range: entry 0% entry 75%; }
+    @keyframes painel-dentro { from { translate: 0 50px; } to { translate: 0 0; } }
+    .comece .entra, .comece .entra.revelar { animation: entra-rola ease-out both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    @keyframes entra-rola { from { opacity: 0; translate: 0 32px; } to { opacity: 1; translate: 0 0; } }
+  }
+}
