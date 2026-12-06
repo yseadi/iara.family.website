@@ -718,5 +718,8 @@ window.TEXTOS_FR = {
   "sbCod11": "Aucune, le code tourne dans Iara",
   "sbCod12": "Aucune, le modèle vient d’Iara à Paris",
   "sbCod13": "Séparation des voix sur le téléphone",
-  "sbCod14": "France · Communauté internationale"
+  "sbCod14": "France · Communauté internationale",
+  "sbCod15": "Liste des villes du « lieu de naissance »",
+  "sbCod16": "Suisse",
+  "sbCod17": "Aucune, la liste est gardée par Iara à Paris et la recherche reste dans l’application"
 };

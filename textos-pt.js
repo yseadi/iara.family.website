@@ -726,5 +726,8 @@ window.TEXTOS_PT = {
   "sbCod11": "Nenhum, o código roda dentro da Iara",
   "sbCod12": "Nenhum, o modelo vem da Iara em Paris",
   "sbCod13": "Separação de vozes no celular",
-  "sbCod14": "França · Comunidade internacional"
+  "sbCod14": "França · Comunidade internacional",
+  "sbCod15": "Lista de cidades do “onde nasceu”",
+  "sbCod16": "Suíça",
+  "sbCod17": "Nenhum, a lista fica com a Iara em Paris e a busca não sai do app"
 };
